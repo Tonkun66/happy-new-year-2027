@@ -503,3 +503,91 @@ body.is-countdown {
   opacity: 1;
   pointer-events: auto;
 }
+
+/* ---------- Cute Plushie Stickers (Monchhichi & Photo #18 Bunny) ---------- */
+.hero-buddies {
+  margin-top: 28px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 22px;
+}
+
+.buddy-sticker {
+  width: clamp(74px, 21vw, 102px);
+  height: auto;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.5));
+  cursor: pointer;
+  animation: buddy-bob 3.2s ease-in-out infinite;
+  transition: transform 0.2s ease;
+}
+
+.buddy-right {
+  width: clamp(82px, 23vw, 112px);
+  animation-delay: -1.4s;
+}
+
+.polaroid-row {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+}
+
+.card-buddy {
+  width: 0;
+  opacity: 0;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45));
+  transform: translateY(20px) scale(0.6);
+  transition:
+    width 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.2s,
+    opacity 0.7s ease 0.28s,
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+  cursor: pointer;
+}
+
+.reveal-stack.show-card .card-buddy-left {
+  width: clamp(72px, 21vw, 96px);
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(14px) rotate(-6deg) scale(1);
+  animation: buddy-bob-left 3.4s ease-in-out 1.1s infinite;
+}
+
+.reveal-stack.show-card .card-buddy-right {
+  width: clamp(80px, 23vw, 106px);
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(14px) rotate(6deg) scale(1);
+  animation: buddy-bob-right 3.4s ease-in-out 1.6s infinite;
+}
+
+.buddy-sticker.is-hop,
+.card-buddy.is-hop {
+  animation: buddy-hop 0.5s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@keyframes buddy-bob {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50% { transform: translateY(-7px) rotate(2deg); }
+}
+
+@keyframes buddy-bob-left {
+  0%, 100% { transform: translateY(14px) rotate(-6deg); }
+  50% { transform: translateY(7px) rotate(-3deg); }
+}
+
+@keyframes buddy-bob-right {
+  0%, 100% { transform: translateY(14px) rotate(6deg); }
+  50% { transform: translateY(7px) rotate(3deg); }
+}
+
+@keyframes buddy-hop {
+  0% { transform: translateY(10px) scale(1); }
+  45% { transform: translateY(-14px) scale(1.12); }
+  100% { transform: translateY(10px) scale(1); }
+}

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Great+Vibes&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=4">
+  <link rel="stylesheet" href="./styles.css?v=5">
 </head>
 <body>
   <!-- Full-screen Night Sky & Fireworks Canvas -->
@@ -39,6 +39,11 @@
         <button type="button" class="glow-pill-btn" id="btn-open-greeting">
           <span id="btn-open-greeting-text">เปิดคำอวยพร</span>
         </button>
+
+        <div class="hero-buddies" aria-hidden="true">
+          <img src="./media/monchhichi.png" alt="ม่อนชิชิ" class="buddy-sticker buddy-left" data-buddy="monchhichi">
+          <img src="./media/bunny.png" alt="น้องกระต่าย" class="buddy-sticker buddy-right" data-buddy="bunny">
+        </div>
       </div>
     </section>
 
@@ -63,11 +68,17 @@
     <!-- Scene 4 & 5: Polaroid Reveal -> Cream Greeting Card with Typewriter Message -->
     <section class="scene" id="scene-reveal" aria-label="การ์ดคำอวยพรปีใหม่" hidden>
       <div class="reveal-stack" id="reveal-stack">
-        <!-- Classic White Polaroid Frame -->
-        <div class="polaroid" id="polaroid">
-          <div class="polaroid-photo-wrap">
-            <img src="./media/mem-01.jpg" alt="ความทรงจำของเรา" class="polaroid-img" id="polaroid-img">
+        <!-- Top Trio: Monchhichi + Classic White Polaroid + Bunny -->
+        <div class="polaroid-row">
+          <img src="./media/monchhichi.png" alt="ม่อนชิชิ" class="card-buddy card-buddy-left" data-buddy="monchhichi">
+
+          <div class="polaroid" id="polaroid">
+            <div class="polaroid-photo-wrap">
+              <img src="./media/mem-01.jpg" alt="ความทรงจำของเรา" class="polaroid-img" id="polaroid-img">
+            </div>
           </div>
+
+          <img src="./media/bunny.png" alt="น้องกระต่าย" class="card-buddy card-buddy-right" data-buddy="bunny">
         </div>
 
         <!-- Warm Cream Greeting Card (slides up under Polaroid) -->
@@ -88,8 +99,8 @@
     </section>
   </main>
 
-  <script src="./content.js?v=4"></script>
-  <script src="./fireworks.js?v=4"></script>
-  <script src="./app.js?v=4"></script>
+  <script src="./content.js?v=5"></script>
+  <script src="./fireworks.js?v=5"></script>
+  <script src="./app.js?v=5"></script>
 </body>
 </html>

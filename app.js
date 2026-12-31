@@ -301,11 +301,29 @@
     runCountdown();
   });
 
+  // Interactive hop + heart firework when tapping Monchhichi or Bunny!
+  document.querySelectorAll('[data-buddy]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      unlockSound();
+      el.classList.remove('is-hop');
+      void el.offsetWidth;
+      el.classList.add('is-hop');
+      if (fw) {
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = Math.max(80, rect.top - 90);
+        fw.launchAt(cx, cy, 'heart');
+      }
+      setTimeout(() => el.classList.remove('is-hop'), 550);
+    });
+  });
+
   // Tap empty sky to launch extra fireworks
   document.addEventListener('pointerdown', (e) => {
     if (!fw) return;
     if (currentScene === 'countdown') return;
-    if (e.target.closest('button, .puzzle-frame, .greeting-card')) return;
+    if (e.target.closest('button, .puzzle-frame, .greeting-card, [data-buddy]')) return;
     const targetY = Math.min(e.clientY, window.innerHeight * 0.62);
     fw.launchAt(e.clientX, targetY);
   });
