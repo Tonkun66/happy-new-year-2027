@@ -3,32 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#040712">
+  <meta name="theme-color" content="#05091a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="HNY 2027 เมษา">
-  <meta name="description" content="Happy New Year 2027 สำหรับ เมษา — มินิเกมจุดพลุกลางคืนและความทรงจำของเรา">
+  <meta name="description" content="Happy New Year 2027 สำหรับ เมษา">
   <title>Happy New Year 2027 — เมษา</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Great+Vibes&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
-<body class="is-locked">
+<body>
   <!-- Full-screen Night Sky & Fireworks Canvas -->
   <canvas id="sky-canvas" aria-hidden="true"></canvas>
 
-  <!-- Subtle Horizon Glow -->
-  <div class="horizon-glow" aria-hidden="true"></div>
+  <!-- Subtle Midnight Royal Blue & Horizon Glow -->
+  <div class="sky-vignette" aria-hidden="true"></div>
 
-  <!-- Floating Top Controls -->
-  <div class="top-controls" id="top-controls" aria-hidden="true">
-    <button type="button" class="icon-btn" id="btn-launch-burst" aria-label="จุดพลุเพิ่ม" title="จุดพลุเพิ่ม">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
-      </svg>
-    </button>
+  <!-- Top-right Sound Toggle -->
+  <div class="top-controls">
     <button type="button" class="icon-btn" id="btn-sound" aria-label="เปิดหรือปิดเสียงพลุ" aria-pressed="false" title="เปิด/ปิดเสียงพลุ">
       <svg class="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
@@ -43,146 +38,71 @@
     </button>
   </div>
 
-  <!-- Opening Card Curtain -->
-  <section class="intro-curtain" id="intro-curtain" aria-label="หน้าเปิดการ์ดปีใหม่">
-    <div class="intro-card">
-      <p class="intro-date" id="intro-date">31 DEC 2026 — 01 JAN 2027</p>
-      <h1 class="intro-title" id="intro-title">Happy New Year</h1>
-      <p class="intro-year" id="intro-year">2027</p>
-      <div class="intro-divider" aria-hidden="true"></div>
-      <p class="intro-to" id="intro-to">สำหรับ เมษา</p>
-      <button type="button" class="primary-btn" id="btn-open-card">
-        <span id="intro-btn-text">เริ่มเก็บดาว &amp; จุดพลุ</span>
-      </button>
-      <p class="intro-hint" id="intro-hint">แตะเพื่อเปิดเสียงพลุและเริ่มมินิเกมความทรงจำของเรา</p>
-    </div>
-  </section>
-
-  <!-- Main Experience -->
-  <main class="page-content" id="page-content">
-    <!-- Interactive Midnight Sky Stage (Mini-Game -> Finale Trigger -> Pop-up Message) -->
-    <section class="sky-stage" id="sky-stage" aria-label="ท้องฟ้าพลุกลางคืน">
-      <!-- Mini-Game HUD -->
-      <div class="game-hud" id="game-hud" hidden>
-        <div class="hud-progress-wrap">
-          <span class="hud-label" id="hud-counter">ปลดล็อกแล้ว 0 / 10</span>
-          <div class="hud-dots" id="hud-dots" aria-hidden="true"></div>
-        </div>
-        <p class="hud-prompt" id="hud-prompt">แตะดวงไฟที่ลอยบนท้องฟ้า เพื่อจุดพลุปลดล็อกความทรงจำของเรา</p>
-      </div>
-
-      <!-- Interactive Floating Orbs Layer -->
-      <div class="orb-field" id="orb-field" aria-label="พื้นที่แตะดวงไฟ"></div>
-
-      <!-- Ready to Launch Finale State (after all 10 unlocked) -->
-      <div class="stage-center-card" id="ready-card" hidden>
-        <p class="eyebrow">ALL MEMORIES UNLOCKED</p>
-        <h2 class="stage-heading" id="ready-title">เก็บความทรงจำครบทั้ง 10 ดวงแล้ว!</h2>
-        <p class="stage-sub" id="ready-subtitle">พร้อมจุดพลุรับปีใหม่ 2027 ไปด้วยกันหรือยัง เมษา</p>
-        <button type="button" class="primary-btn primary-btn-lg" id="btn-launch-finale">
-          <span id="btn-launch-finale-text">กดจุดพลุฉลองปีใหม่ 2027</span>
-        </button>
-      </div>
-
-      <!-- Celebration Message Pop-up (appears immediately when fireworks launch!) -->
-      <div class="celebration-popup" id="celebration-popup" hidden>
-        <p class="eyebrow" id="celeb-eyebrow">HAPPY NEW YEAR 2027 • เมษา</p>
-        <p class="celeb-message" id="celeb-message"></p>
-        <div class="celeb-actions">
-          <button type="button" class="primary-btn" id="btn-more-fireworks">
-            <span id="btn-more-fireworks-text">จุดพลุอีกชุด</span>
-          </button>
-          <a href="#memories" class="secondary-btn" id="btn-view-memories">
-            <span id="btn-view-memories-text">ดูความทรงจำทั้งหมด</span>
-          </a>
-        </div>
-        <p class="tap-sky-hint">แตะตรงไหนก็ได้บนท้องฟ้าเพื่อจุดพลุเพิ่ม</p>
-      </div>
-
-      <!-- Subtle Skip Button during Mini-game -->
-      <div class="game-footer" id="game-footer" hidden>
-        <button type="button" class="ghost-link-btn" id="btn-skip-game">ข้ามไปจุดพลุเลย</button>
+  <!-- Main Stage -->
+  <main class="stage" id="stage">
+    <!-- Scene 1: Countdown 3 -> 2 -> 1 -->
+    <section class="scene is-active" id="scene-countdown" aria-label="นับถอยหลังปีใหม่">
+      <div class="countdown-orb">
+        <span class="countdown-num" id="countdown-num">3</span>
       </div>
     </section>
 
-    <!-- Unlocked Memories Gallery (revealed after finale or skip) -->
-    <section class="gallery-section" id="memories" aria-labelledby="gallery-title" hidden>
-      <div class="container">
-        <div class="section-header">
-          <p class="eyebrow" id="gallery-eyebrow">OUR MEMORIES</p>
-          <h2 class="section-title" id="gallery-title">ความทรงจำทั้งหมดของเรา</h2>
+    <!-- Scene 2: Fireworks + Cursive Happy New Year 2027 + Open Greeting Button -->
+    <section class="scene" id="scene-fireworks" aria-label="พลุฉลองปีใหม่" hidden>
+      <div class="fireworks-hero">
+        <h1 class="cursive-title" id="fw-title">Happy New Year</h1>
+        <p class="hero-year" id="fw-year">2027</p>
+        <button type="button" class="glow-pill-btn" id="btn-open-greeting">
+          <span id="btn-open-greeting-text">เปิดคำอวยพร</span>
+        </button>
+      </div>
+    </section>
 
-          <div class="filter-bar" role="tablist" aria-label="กรองประเภทความทรงจำ">
-            <button type="button" class="filter-btn is-active" role="tab" aria-selected="true" data-filter="all" id="filter-all">
-              ทั้งหมด <span class="filter-count" id="count-all">0</span>
-            </button>
-            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="image" id="filter-image">
-              รูปภาพ <span class="filter-count" id="count-image">0</span>
-            </button>
-            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="video" id="filter-video">
-              วิดีโอ <span class="filter-count" id="count-video">0</span>
-            </button>
+    <!-- Scene 3: 3x3 Tap-to-Swap Photo Puzzle (#16) -->
+    <section class="scene" id="scene-puzzle" aria-label="เกมเรียงรูปความทรงจำ" hidden>
+      <div class="puzzle-wrap">
+        <div class="puzzle-header">
+          <h2 class="puzzle-title" id="puzzle-title">มีรูปซ่อนอยู่นะ</h2>
+          <p class="puzzle-hint" id="puzzle-hint">แตะชิ้นที่ 1 แล้วแตะชิ้นที่ 2 เพื่อสลับให้ครบภาพ</p>
+        </div>
+
+        <div class="puzzle-frame" id="puzzle-frame">
+          <div class="puzzle-grid" id="puzzle-grid" role="grid" aria-label="ตารางจิ๊กซอว์ 3x3"></div>
+        </div>
+
+        <div class="puzzle-footer">
+          <button type="button" class="ghost-btn" id="btn-auto-solve" hidden>จัดรูปให้ครบเลย</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 4 & 5: Polaroid Reveal -> Cream Greeting Card with Typewriter Message -->
+    <section class="scene" id="scene-reveal" aria-label="การ์ดคำอวยพรปีใหม่" hidden>
+      <div class="reveal-stack" id="reveal-stack">
+        <!-- Classic White Polaroid Frame -->
+        <div class="polaroid" id="polaroid">
+          <div class="polaroid-photo-wrap">
+            <img src="./media/mem-01.jpg" alt="ความทรงจำของเรา" class="polaroid-img" id="polaroid-img">
           </div>
         </div>
 
-        <div class="masonry-grid" id="gallery-grid" aria-live="polite"></div>
+        <!-- Warm Cream Greeting Card (slides up under Polaroid) -->
+        <article class="greeting-card" id="greeting-card" aria-live="polite">
+          <h2 class="card-header">
+            <span class="card-sparkle" aria-hidden="true">✦</span>
+            <span id="card-header-text">แฮปปี้นิวเยียร์ เมษา</span>
+            <span class="card-sparkle" aria-hidden="true">✦</span>
+          </h2>
+          <p class="card-message" id="card-message"><span id="typed-text"></span><span class="type-caret" id="type-caret" aria-hidden="true"></span></p>
+        </article>
 
-        <div class="gallery-replay-wrap">
-          <button type="button" class="secondary-btn" id="btn-replay-game">
-            <span id="btn-replay-game-text">เล่นมินิเกมเก็บดาวอีกครั้ง</span>
-          </button>
+        <!-- Replay Button (shown after typing completes) -->
+        <div class="reveal-actions" id="reveal-actions">
+          <button type="button" class="ghost-btn" id="btn-replay">เล่นอีกครั้ง</button>
         </div>
       </div>
     </section>
   </main>
-
-  <!-- Mini-Game Memory Unlock Popup Modal -->
-  <div class="unlock-modal" id="unlock-modal" role="dialog" aria-modal="true" aria-label="ปลดล็อกความทรงจำ" hidden>
-    <div class="unlock-backdrop" id="unlock-backdrop"></div>
-    <div class="unlock-card">
-      <div class="unlock-head">
-        <span class="unlock-badge" id="unlock-badge">ความทรงจำที่ 1 / 10</span>
-      </div>
-      <div class="unlock-media-box" id="unlock-media-box"></div>
-      <div class="unlock-foot">
-        <button type="button" class="primary-btn" id="btn-collect-memory">
-          <span id="btn-collect-text">เก็บเข้าความทรงจำ</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Full-Screen Lightbox (Touch & Swipe Optimized for iPhone/iPad) -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="ดูรูปภาพและวิดีโอ" hidden>
-    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
-
-    <div class="lightbox-top">
-      <span class="lightbox-counter" id="lightbox-counter">1 / 10</span>
-      <button type="button" class="icon-btn lightbox-close" id="lightbox-close" aria-label="ปิด">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"/>
-          <line x1="6" y1="6" x2="18" y2="18"/>
-        </svg>
-      </button>
-    </div>
-
-    <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="ก่อนหน้า">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="15 18 9 12 15 6"/>
-      </svg>
-    </button>
-
-    <div class="lightbox-stage" id="lightbox-stage">
-      <div class="lightbox-media-wrap" id="lightbox-media-wrap"></div>
-      <p class="lightbox-caption" id="lightbox-caption"></p>
-    </div>
-
-    <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="ถัดไป">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="9 18 15 12 9 6"/>
-      </svg>
-    </button>
-  </div>
 
   <script src="./content.js"></script>
   <script src="./fireworks.js"></script>

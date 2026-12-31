@@ -23,6 +23,7 @@
   let rockets = [];
   let particles = [];
   let autoLaunchTimer = 0;
+  let autoLaunchEnabled = false;
   let active = true;
   let soundEnabled = false;
   let audioCtx = null;
@@ -269,11 +270,13 @@
     }
 
     // 2. Ambient periodic fireworks
-    autoLaunchTimer++;
-    const interval = width < 640 ? 115 : 85;
-    if (autoLaunchTimer >= interval && rockets.length < 4 && particles.length < 420) {
-      autoLaunchTimer = 0;
-      launchRocket();
+    if (autoLaunchEnabled) {
+      autoLaunchTimer++;
+      const interval = width < 640 ? 115 : 85;
+      if (autoLaunchTimer >= interval && rockets.length < 4 && particles.length < 420) {
+        autoLaunchTimer = 0;
+        launchRocket();
+      }
     }
 
     // 3. Update & draw ascending rockets
@@ -386,6 +389,12 @@
     },
     launchVolley,
     launchFinale,
+    setAutoLaunch(enabled) {
+      autoLaunchEnabled = Boolean(enabled);
+      if (!autoLaunchEnabled) {
+        rockets = [];
+      }
+    },
     setSoundEnabled(enabled) {
       soundEnabled = Boolean(enabled);
       if (soundEnabled) initAudio();

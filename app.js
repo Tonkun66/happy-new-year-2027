@@ -1,531 +1,317 @@
 /**
- * Happy New Year 2027 — Firework Catch Mini-Game, Instant Celebration Message Pop-up & Touch Gallery
+ * Happy New Year 2027 — Reference Flow:
+ * 1. Countdown 3 -> 2 -> 1
+ * 2. Night Fireworks + Cursive "Happy New Year 2027" + "เปิดคำอวยพร"
+ * 3. 3x3 Tap-to-Swap Puzzle of Photo #16
+ * 4. Completed White Polaroid Reveal
+ * 5. Polaroid perches on Warm Cream Greeting Card + Typewriter Message for เมษา
  */
 (function () {
   const content = window.HNY_CONTENT || {};
   const fw = window.FireworksEngine;
 
-  let allItems = [];
-  let filteredItems = [];
-  let currentFilter = 'all';
-  let currentIndex = -1;
-
-  // Mini-game state
-  let unlockedCount = 0;
-  let nextUnlockIndex = 0;
-  let gamePhase = 'intro'; // 'intro' | 'playing' | 'ready' | 'celebrating'
-
-  // DOM Elements
   const body = document.body;
-  const introCurtain = document.getElementById('intro-curtain');
-  const btnOpenCard = document.getElementById('btn-open-card');
-  const topControls = document.getElementById('top-controls');
   const btnSound = document.getElementById('btn-sound');
-  const btnLaunchBurst = document.getElementById('btn-launch-burst');
 
-  const gameHud = document.getElementById('game-hud');
-  const hudCounter = document.getElementById('hud-counter');
-  const hudDots = document.getElementById('hud-dots');
-  const orbField = document.getElementById('orb-field');
-  const gameFooter = document.getElementById('game-footer');
-  const btnSkipGame = document.getElementById('btn-skip-game');
+  // Scenes
+  const sceneCountdown = document.getElementById('scene-countdown');
+  const countdownNum = document.getElementById('countdown-num');
 
-  const readyCard = document.getElementById('ready-card');
-  const btnLaunchFinale = document.getElementById('btn-launch-finale');
+  const sceneFireworks = document.getElementById('scene-fireworks');
+  const btnOpenGreeting = document.getElementById('btn-open-greeting');
 
-  const celebrationPopup = document.getElementById('celebration-popup');
-  const btnMoreFireworks = document.getElementById('btn-more-fireworks');
-  const btnViewMemories = document.getElementById('btn-view-memories');
+  const scenePuzzle = document.getElementById('scene-puzzle');
+  const puzzleGrid = document.getElementById('puzzle-grid');
+  const btnAutoSolve = document.getElementById('btn-auto-solve');
 
-  const memoriesSection = document.getElementById('memories');
-  const galleryGrid = document.getElementById('gallery-grid');
-  const btnReplayGame = document.getElementById('btn-replay-game');
+  const sceneReveal = document.getElementById('scene-reveal');
+  const revealStack = document.getElementById('reveal-stack');
+  const typedText = document.getElementById('typed-text');
+  const typeCaret = document.getElementById('type-caret');
+  const revealActions = document.getElementById('reveal-actions');
+  const btnReplay = document.getElementById('btn-replay');
 
-  // Unlock Modal
-  const unlockModal = document.getElementById('unlock-modal');
-  const unlockBackdrop = document.getElementById('unlock-backdrop');
-  const unlockBadge = document.getElementById('unlock-badge');
-  const unlockMediaBox = document.getElementById('unlock-media-box');
-  const btnCollectMemory = document.getElementById('btn-collect-memory');
-  const btnCollectText = document.getElementById('btn-collect-text');
+  // Puzzle state (3x3 = 9 tiles, indices 0..8)
+  let tileOrder = [];
+  let selectedPos = -1;
+  let puzzleSolved = false;
+  let solveHintTimer = null;
+  let typingTimer = null;
+  let currentScene = 'countdown';
 
-  // Lightbox
-  const lightbox = document.getElementById('lightbox');
-  const lightboxBackdrop = document.getElementById('lightbox-backdrop');
-  const lightboxClose = document.getElementById('lightbox-close');
-  const lightboxPrev = document.getElementById('lightbox-prev');
-  const lightboxNext = document.getElementById('lightbox-next');
-  const lightboxCounter = document.getElementById('lightbox-counter');
-  const lightboxMediaWrap = document.getElementById('lightbox-media-wrap');
-  const lightboxCaption = document.getElementById('lightbox-caption');
-  const lightboxStage = document.getElementById('lightbox-stage');
-
-  function setText(id, value) {
+  function setText(id, val) {
     const el = document.getElementById(id);
-    if (el && typeof value === 'string') el.textContent = value;
+    if (el && typeof val === 'string') el.textContent = val;
   }
 
   function hydrateContent() {
-    if (content.intro) {
-      setText('intro-date', content.intro.dateLabel);
-      setText('intro-title', content.intro.title);
-      setText('intro-year', content.intro.year);
-      setText('intro-to', content.intro.toLabel);
-      setText('intro-btn-text', content.intro.buttonText);
-      setText('intro-hint', content.intro.soundHint);
-    }
-    if (content.game) {
-      setText('hud-prompt', content.game.prompt);
-      setText('ready-title', content.game.readyTitle);
-      setText('ready-subtitle', content.game.readySubtitle);
-      setText('btn-launch-finale-text', content.game.launchButton);
-      setText('btn-skip-game', content.game.skipText);
-    }
-    if (content.celebration) {
-      setText('celeb-eyebrow', content.celebration.eyebrow);
-      setText('celeb-message', content.celebration.message);
-      setText('btn-more-fireworks-text', content.celebration.moreFireworksBtn);
-      setText('btn-view-memories-text', content.celebration.viewMemoriesBtn);
-    }
-    if (content.gallery) {
-      setText('gallery-eyebrow', content.gallery.eyebrow);
-      setText('gallery-title', content.gallery.title);
-      setText('btn-replay-game-text', content.gallery.replayGameBtn);
-    }
+    setText('fw-title', content.fireworksTitle);
+    setText('fw-year', content.year);
+    setText('btn-open-greeting-text', content.openGreetingBtn);
+    setText('puzzle-title', content.puzzleTitle);
+    setText('puzzle-hint', content.puzzleHint);
+    setText('card-header-text', content.cardHeader);
+    setText('btn-replay', content.replayBtn);
+    const img = document.getElementById('polaroid-img');
+    if (img && content.photoSrc) img.src = content.photoSrc;
   }
 
-  function formatDuration(seconds) {
-    if (!seconds || isNaN(seconds)) return '0:00';
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  function showScene(targetSceneEl, sceneName) {
+    currentScene = sceneName;
+    [sceneCountdown, sceneFireworks, scenePuzzle, sceneReveal].forEach((sc) => {
+      if (sc === targetSceneEl) {
+        sc.hidden = false;
+        requestAnimationFrame(() => sc.classList.add('is-active'));
+      } else {
+        sc.classList.remove('is-active');
+        setTimeout(() => {
+          if (!sc.classList.contains('is-active')) sc.hidden = true;
+        }, 450);
+      }
+    });
   }
 
-  // ---------- Mini-Game: Firework Catch ----------
-  function buildHudDots() {
-    hudDots.innerHTML = '';
-    for (let i = 0; i < allItems.length; i++) {
-      const dot = document.createElement('span');
-      dot.className = 'hud-dot' + (i < unlockedCount ? ' is-lit' : '');
-      hudDots.appendChild(dot);
+  // ---------- Scene 1: Countdown 3 -> 2 -> 1 ----------
+  function runCountdown() {
+    body.classList.add('is-countdown');
+    if (fw) fw.setAutoLaunch(false);
+    showScene(sceneCountdown, 'countdown');
+
+    const nums = ['3', '2', '1'];
+    let idx = 0;
+
+    function tick() {
+      if (idx >= nums.length) {
+        startFireworksScene();
+        return;
+      }
+      countdownNum.textContent = nums[idx];
+      countdownNum.classList.remove('is-pop');
+      void countdownNum.offsetWidth; // restart CSS animation
+      countdownNum.classList.add('is-pop');
+      idx++;
+      setTimeout(tick, 950);
     }
-    hudCounter.textContent = `ปลดล็อกแล้ว ${unlockedCount} / ${allItems.length}`;
+
+    tick();
   }
 
-  function clearOrbs() {
-    orbField.innerHTML = '';
+  // ---------- Scene 2: Fireworks + Cursive Happy New Year 2027 ----------
+  function startFireworksScene() {
+    body.classList.remove('is-countdown');
+    btnOpenGreeting.classList.remove('is-shown');
+    showScene(sceneFireworks, 'fireworks');
+
+    if (fw) {
+      fw.setAutoLaunch(true);
+      fw.launchVolley(5);
+      setTimeout(() => {
+        if (currentScene === 'fireworks') fw.launchVolley(3);
+      }, 1500);
+    }
+
+    // Show "เปิดคำอวยพร" button after initial fireworks bloom
+    setTimeout(() => {
+      btnOpenGreeting.classList.add('is-shown');
+    }, 1600);
   }
 
-  function spawnOrbs() {
-    clearOrbs();
-    if (gamePhase !== 'playing') return;
+  // ---------- Scene 3: 3x3 Tap-to-Swap Puzzle ----------
+  function createShuffledOrder() {
+    // Start solved [0..8], then perform 5 clean random swaps so it's fun & quick (~5-8 taps)
+    const arr = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    const swapPairs = [
+      [0, 4],
+      [1, 7],
+      [2, 5],
+      [3, 8],
+      [6, 1],
+    ];
+    swapPairs.forEach(([a, b]) => {
+      const tmp = arr[a];
+      arr[a] = arr[b];
+      arr[b] = tmp;
+    });
+    return arr;
+  }
 
-    const remaining = allItems.length - unlockedCount;
-    if (remaining <= 0) {
-      enterReadyPhase();
+  function renderPuzzle() {
+    puzzleGrid.innerHTML = '';
+    const photoUrl = content.photoSrc || './media/mem-01.jpg';
+
+    tileOrder.forEach((pieceId, pos) => {
+      const origRow = Math.floor(pieceId / 3);
+      const origCol = pieceId % 3;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'puzzle-tile' + (pos === selectedPos ? ' is-selected' : '');
+      btn.style.backgroundImage = `url("${photoUrl}")`;
+      btn.style.backgroundPosition = `${origCol * 50}% ${origRow * 50}%`;
+      btn.setAttribute('aria-label', `ชิ้นส่วนภาพตำแหน่งที่ ${pos + 1}`);
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleTileTap(pos);
+      });
+
+      puzzleGrid.appendChild(btn);
+    });
+  }
+
+  function handleTileTap(pos) {
+    if (puzzleSolved) return;
+
+    if (selectedPos === -1) {
+      selectedPos = pos;
+      renderPuzzle();
       return;
     }
 
-    // Show 3 glowing orbs at a time (or fewer if near the end) in well-spaced safe zones
-    const countToSpawn = Math.min(3, remaining);
-    const positions = [
-      { x: 24 + Math.random() * 12, y: 34 + Math.random() * 14 },
-      { x: 64 + Math.random() * 14, y: 30 + Math.random() * 16 },
-      { x: 42 + Math.random() * 18, y: 56 + Math.random() * 14 },
-    ];
-    // Shuffle slots so it feels organic
-    positions.sort(() => Math.random() - 0.5);
+    if (selectedPos === pos) {
+      selectedPos = -1;
+      renderPuzzle();
+      return;
+    }
 
-    for (let i = 0; i < countToSpawn; i++) {
-      const pos = positions[i];
-      const upcomingItem = allItems[nextUnlockIndex];
-      const isVideoHint = i === 0 && upcomingItem && upcomingItem.type === 'video';
+    // Swap selectedPos and pos
+    const tmp = tileOrder[selectedPos];
+    tileOrder[selectedPos] = tileOrder[pos];
+    tileOrder[pos] = tmp;
+    selectedPos = -1;
+    renderPuzzle();
 
-      const orb = document.createElement('button');
-      orb.type = 'button';
-      orb.className = 'sky-orb' + (isVideoHint ? ' is-video' : '');
-      orb.style.left = `${pos.x}%`;
-      orb.style.top = `${pos.y}%`;
-      orb.style.animationDelay = `${i * 0.25}s`;
-      orb.setAttribute('aria-label', 'แตะเพื่อจุดพลุปลดล็อกความทรงจำ');
-
-      orb.innerHTML = `
-        <span class="sky-orb-halo" aria-hidden="true"></span>
-        <span class="sky-orb-core" aria-hidden="true">${isVideoHint ? '▶' : '✦'}</span>
-      `;
-
-      orb.addEventListener('click', (e) => {
-        e.stopPropagation();
-        handleOrbTap(orb, e);
-      });
-
-      orbField.appendChild(orb);
+    // Check if solved
+    if (tileOrder.every((val, i) => val === i)) {
+      onPuzzleSolved();
     }
   }
 
-  function handleOrbTap(orbEl, event) {
-    if (gamePhase !== 'playing' || nextUnlockIndex >= allItems.length) return;
+  function onPuzzleSolved() {
+    puzzleSolved = true;
+    clearTimeout(solveHintTimer);
+    btnAutoSolve.hidden = true;
+    puzzleGrid.classList.add('is-solved');
 
-    const rect = orbEl.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
+    if (fw) fw.launchVolley(4);
 
-    // Launch a celebratory firework right at the tapped orb!
-    if (fw) {
-      const style = nextUnlockIndex === allItems.length - 1 ? 'heart' : undefined;
-      fw.launchAt(cx, cy, style);
-    }
-
-    const item = allItems[nextUnlockIndex];
-    nextUnlockIndex++;
-    unlockedCount++;
-    buildHudDots();
-    clearOrbs();
-
-    // Small delay so she sees the firework burst right before the memory blooms!
+    // Smoothly transition to Polaroid Reveal -> Cream Greeting Card
     setTimeout(() => {
-      openUnlockModal(item, unlockedCount);
-    }, 340);
+      startPolaroidAndCardScene();
+    }, 650);
   }
 
-  function openUnlockModal(item, num) {
-    unlockBadge.textContent =
-      item.type === 'video'
-        ? `คลิปความทรงจำที่ ${num} / ${allItems.length}`
-        : `ความทรงจำที่ ${num} / ${allItems.length}`;
+  function startPuzzleScene() {
+    puzzleSolved = false;
+    selectedPos = -1;
+    tileOrder = createShuffledOrder();
+    puzzleGrid.classList.remove('is-solved');
+    btnAutoSolve.hidden = true;
 
-    unlockMediaBox.innerHTML = '';
-    if (item.type === 'video') {
-      const video = document.createElement('video');
-      video.src = item.src;
-      video.poster = item.poster || '';
-      video.controls = true;
-      video.playsInline = true;
-      video.setAttribute('playsinline', '');
-      video.setAttribute('webkit-playsinline', '');
-      video.preload = 'metadata';
-      unlockMediaBox.appendChild(video);
-      video.play().catch(() => {});
-    } else {
-      const img = document.createElement('img');
-      img.src = item.src;
-      img.alt = `ความทรงจำที่ ${num}`;
-      unlockMediaBox.appendChild(img);
-    }
+    renderPuzzle();
+    showScene(scenePuzzle, 'puzzle');
 
-    const isLast = num >= allItems.length;
-    btnCollectText.textContent = isLast
-      ? (content.game && content.game.collectLastButton) || 'เก็บดวงสุดท้าย!'
-      : (content.game && content.game.collectButton) || 'เก็บเข้าความทรงจำ';
-
-    unlockModal.hidden = false;
+    // Reveal helper button after 10 seconds just in case
+    clearTimeout(solveHintTimer);
+    solveHintTimer = setTimeout(() => {
+      if (!puzzleSolved && currentScene === 'puzzle') {
+        btnAutoSolve.hidden = false;
+      }
+    }, 10000);
   }
 
-  function closeUnlockModal() {
-    const vid = unlockMediaBox.querySelector('video');
-    if (vid) {
-      vid.pause();
-      vid.removeAttribute('src');
-      vid.load();
-    }
-    unlockMediaBox.innerHTML = '';
-    unlockModal.hidden = true;
+  // ---------- Scene 4 & 5: Polaroid Reveal -> Cream Greeting Card with Typewriter ----------
+  function startPolaroidAndCardScene() {
+    clearTimeout(typingTimer);
+    revealStack.classList.remove('show-card');
+    revealActions.classList.remove('is-shown');
+    typedText.textContent = '';
+    typeCaret.classList.remove('is-done');
 
-    if (unlockedCount >= allItems.length) {
-      enterReadyPhase();
-    } else {
-      spawnOrbs();
-    }
-  }
+    showScene(sceneReveal, 'reveal');
 
-  function startMiniGame() {
-    gamePhase = 'playing';
-    unlockedCount = 0;
-    nextUnlockIndex = 0;
-
-    readyCard.hidden = true;
-    celebrationPopup.hidden = true;
-    memoriesSection.hidden = true;
-    gameHud.hidden = false;
-    gameFooter.hidden = false;
-    body.classList.add('is-locked');
-
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    buildHudDots();
-    spawnOrbs();
-  }
-
-  function enterReadyPhase() {
-    gamePhase = 'ready';
-    clearOrbs();
-    gameHud.hidden = true;
-    gameFooter.hidden = true;
-    readyCard.hidden = false;
-    if (fw) fw.launchVolley(3);
-  }
-
-  function triggerCelebrationFinale() {
-    gamePhase = 'celebrating';
-    clearOrbs();
-    gameHud.hidden = true;
-    gameFooter.hidden = true;
-    readyCard.hidden = true;
-
-    // Launch grand finale fireworks first!
-    if (fw) fw.launchFinale();
-
-    // Pop the New Year message up right as the fireworks burst!
+    // Let Polaroid shine for ~1.5s, then dock on top of the cream greeting card and start typing!
     setTimeout(() => {
-      celebrationPopup.hidden = false;
-      memoriesSection.hidden = false;
-      body.classList.remove('is-locked');
-    }, 320);
-  }
+      if (currentScene !== 'reveal') return;
+      revealStack.classList.add('show-card');
+      if (fw) fw.launchFinale();
 
-  // ---------- Gallery & Touch Lightbox ----------
-  function updateCounts() {
-    const imgCount = allItems.filter((i) => i.type === 'image').length;
-    const vidCount = allItems.filter((i) => i.type === 'video').length;
-    setText('count-all', String(allItems.length));
-    setText('count-image', String(imgCount));
-    setText('count-video', String(vidCount));
-  }
-
-  function renderGallery() {
-    filteredItems = allItems.filter((item) => {
-      if (currentFilter === 'all') return true;
-      return item.type === currentFilter;
-    });
-
-    galleryGrid.innerHTML = '';
-
-    filteredItems.forEach((item, index) => {
-      const card = document.createElement('article');
-      card.className = 'media-card';
-      card.tabIndex = 0;
-      card.setAttribute('role', 'button');
-      card.setAttribute('aria-label', item.type === 'video' ? `เล่นวิดีโอที่ ${index + 1}` : `ดูรูปภาพที่ ${index + 1}`);
-
-      const thumbWrap = document.createElement('div');
-      thumbWrap.className = 'media-thumb-wrap';
-      if (item.width && item.height) {
-        thumbWrap.style.aspectRatio = `${item.width} / ${item.height}`;
-      }
-
-      const img = document.createElement('img');
-      img.className = 'media-thumb';
-      img.src = item.type === 'video' ? item.poster : item.src;
-      img.alt = `ความทรงจำของเรา ${index + 1}`;
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      thumbWrap.appendChild(img);
-
-      if (item.type === 'video') {
-        const badge = document.createElement('span');
-        badge.className = 'video-badge';
-        badge.textContent = formatDuration(item.duration);
-        thumbWrap.appendChild(badge);
-
-        const playOverlay = document.createElement('div');
-        playOverlay.className = 'video-play-center';
-        playOverlay.innerHTML = `
-          <div class="video-play-circle">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <polygon points="8 5 19 12 8 19 8 5"/>
-            </svg>
-          </div>
-        `;
-        thumbWrap.appendChild(playOverlay);
-      }
-
-      card.appendChild(thumbWrap);
-      card.addEventListener('click', () => openLightbox(index));
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openLightbox(index);
+      setTimeout(() => {
+        if (currentScene === 'reveal') {
+          typeGreetingMessage(content.greetingMessage || '');
         }
-      });
-
-      galleryGrid.appendChild(card);
-    });
+      }, 650);
+    }, 1550);
   }
 
-  function renderLightboxItem() {
-    if (currentIndex < 0 || currentIndex >= filteredItems.length) return;
-    const item = filteredItems[currentIndex];
+  function typeGreetingMessage(fullText) {
+    const chars = Array.from(fullText);
+    let i = 0;
+    typedText.textContent = '';
+    typeCaret.classList.remove('is-done');
 
-    const prevVideo = lightboxMediaWrap.querySelector('video');
-    if (prevVideo) {
-      prevVideo.pause();
-      prevVideo.removeAttribute('src');
-      prevVideo.load();
-    }
-
-    lightboxMediaWrap.innerHTML = '';
-    lightboxCounter.textContent = `${currentIndex + 1} / ${filteredItems.length}`;
-    lightboxCaption.textContent = '';
-
-    if (item.type === 'video') {
-      const video = document.createElement('video');
-      video.src = item.src;
-      video.poster = item.poster || '';
-      video.controls = true;
-      video.playsInline = true;
-      video.setAttribute('playsinline', '');
-      video.setAttribute('webkit-playsinline', '');
-      video.preload = 'metadata';
-      lightboxMediaWrap.appendChild(video);
-      video.play().catch(() => {});
-    } else {
-      const img = document.createElement('img');
-      img.src = item.src;
-      img.alt = `ความทรงจำของเรา ${currentIndex + 1}`;
-      lightboxMediaWrap.appendChild(img);
-    }
-  }
-
-  function openLightbox(index) {
-    currentIndex = index;
-    lightbox.hidden = false;
-    body.classList.add('is-locked');
-    renderLightboxItem();
-  }
-
-  function closeLightbox() {
-    const prevVideo = lightboxMediaWrap.querySelector('video');
-    if (prevVideo) {
-      prevVideo.pause();
-      prevVideo.removeAttribute('src');
-      prevVideo.load();
-    }
-    lightboxMediaWrap.innerHTML = '';
-    lightbox.hidden = true;
-    if (gamePhase === 'celebrating') body.classList.remove('is-locked');
-    currentIndex = -1;
-  }
-
-  function stepLightbox(delta) {
-    if (filteredItems.length === 0) return;
-    currentIndex = (currentIndex + delta + filteredItems.length) % filteredItems.length;
-    renderLightboxItem();
-  }
-
-  // Touch swipe in Lightbox for iPhone & iPad
-  let touchStartX = 0;
-  let touchStartY = 0;
-  lightboxStage.addEventListener(
-    'touchstart',
-    (e) => {
-      if (e.touches.length !== 1) return;
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-    },
-    { passive: true }
-  );
-
-  lightboxStage.addEventListener(
-    'touchend',
-    (e) => {
-      if (e.changedTouches.length !== 1) return;
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        stepLightbox(dx < 0 ? 1 : -1);
+    function nextChar() {
+      if (currentScene !== 'reveal') return;
+      if (i >= chars.length) {
+        typeCaret.classList.add('is-done');
+        revealActions.classList.add('is-shown');
+        if (fw) fw.launchVolley(3);
+        return;
       }
-    },
-    { passive: true }
-  );
+      typedText.textContent += chars[i];
+      i++;
+      const ch = chars[i - 1];
+      const delay = ch === ' ' ? 45 : 52;
+      typingTimer = setTimeout(nextChar, delay);
+    }
+
+    nextChar();
+  }
 
   // ---------- Event Wiring ----------
-  btnOpenCard.addEventListener('click', () => {
-    introCurtain.classList.add('is-hidden');
-    topControls.classList.add('is-visible');
-    topControls.setAttribute('aria-hidden', 'false');
-
-    if (fw) {
+  btnOpenGreeting.addEventListener('click', (e) => {
+    e.stopPropagation();
+    // Unlock firework sound on first explicit tap (iPhone/iPad Safari friendly)
+    if (fw && !fw.isSoundEnabled()) {
       fw.setSoundEnabled(true);
       btnSound.setAttribute('aria-pressed', 'true');
-      fw.launchVolley(3);
     }
-
-    startMiniGame();
+    startPuzzleScene();
   });
 
-  btnCollectMemory.addEventListener('click', closeUnlockModal);
-  unlockBackdrop.addEventListener('click', closeUnlockModal);
-
-  btnLaunchFinale.addEventListener('click', triggerCelebrationFinale);
-  btnSkipGame.addEventListener('click', triggerCelebrationFinale);
-
-  btnMoreFireworks.addEventListener('click', () => {
-    if (fw) fw.launchFinale();
+  btnAutoSolve.addEventListener('click', (e) => {
+    e.stopPropagation();
+    tileOrder = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    selectedPos = -1;
+    renderPuzzle();
+    onPuzzleSolved();
   });
 
-  btnReplayGame.addEventListener('click', () => {
-    startMiniGame();
+  btnReplay.addEventListener('click', (e) => {
+    e.stopPropagation();
+    clearTimeout(typingTimer);
+    clearTimeout(solveHintTimer);
+    runCountdown();
   });
 
-  btnSound.addEventListener('click', () => {
+  btnSound.addEventListener('click', (e) => {
+    e.stopPropagation();
     if (!fw) return;
-    const nextState = !fw.isSoundEnabled();
-    fw.setSoundEnabled(nextState);
-    btnSound.setAttribute('aria-pressed', String(nextState));
+    const next = !fw.isSoundEnabled();
+    fw.setSoundEnabled(next);
+    btnSound.setAttribute('aria-pressed', String(next));
   });
 
-  btnLaunchBurst.addEventListener('click', () => {
-    if (fw) fw.launchVolley(3);
-  });
-
-  // Tap anywhere on empty sky during celebration to launch custom fireworks
+  // Tap empty sky to launch extra fireworks
   document.addEventListener('pointerdown', (e) => {
     if (!fw) return;
-    if (gamePhase !== 'celebrating') return;
-    if (!lightbox.hidden || !unlockModal.hidden) return;
-    if (e.target.closest('button, a, .media-card, .filter-bar, .celebration-popup')) return;
-    const targetY = Math.min(e.clientY, window.innerHeight * 0.65);
+    if (currentScene === 'countdown') return;
+    if (e.target.closest('button, .puzzle-frame, .greeting-card')) return;
+    const targetY = Math.min(e.clientY, window.innerHeight * 0.62);
     fw.launchAt(e.clientX, targetY);
   });
 
-  // Filter tabs
-  document.querySelectorAll('.filter-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      currentFilter = btn.dataset.filter || 'all';
-      document.querySelectorAll('.filter-btn').forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
-      renderGallery();
-    });
-  });
-
-  lightboxClose.addEventListener('click', closeLightbox);
-  lightboxBackdrop.addEventListener('click', closeLightbox);
-  lightboxPrev.addEventListener('click', () => stepLightbox(-1));
-  lightboxNext.addEventListener('click', () => stepLightbox(1));
-
-  document.addEventListener('keydown', (e) => {
-    if (!lightbox.hidden) {
-      if (e.key === 'Escape') closeLightbox();
-      if (e.key === 'ArrowLeft') stepLightbox(-1);
-      if (e.key === 'ArrowRight') stepLightbox(1);
-    } else if (!unlockModal.hidden && e.key === 'Escape') {
-      closeUnlockModal();
-    }
-  });
-
-  // Init
+  // Start!
   hydrateContent();
-
-  fetch('./media/manifest.json')
-    .then((res) => res.json())
-    .then((items) => {
-      allItems = Array.isArray(items) ? items : [];
-      updateCounts();
-      renderGallery();
-    })
-    .catch((err) => {
-      console.error('Failed to load media manifest:', err);
-    });
+  runCountdown();
 })();
