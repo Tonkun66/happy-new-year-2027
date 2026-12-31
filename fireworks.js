@@ -25,7 +25,7 @@
   let autoLaunchTimer = 0;
   let autoLaunchEnabled = false;
   let active = true;
-  let soundEnabled = false;
+  let soundEnabled = true;
   let audioCtx = null;
   let noiseBuffer = null;
 

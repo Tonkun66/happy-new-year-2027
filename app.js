@@ -11,7 +11,6 @@
   const fw = window.FireworksEngine;
 
   const body = document.body;
-  const btnSound = document.getElementById('btn-sound');
 
   // Scenes
   const sceneCountdown = document.getElementById('scene-countdown');
@@ -268,19 +267,26 @@
     nextChar();
   }
 
+  function unlockSound() {
+    if (fw) fw.setSoundEnabled(true);
+  }
+
+  // Try unlocking sound immediately and guarantee unlock on the very first touch/click (iOS/iPadOS Safari)
+  unlockSound();
+  ['touchstart', 'pointerdown', 'click'].forEach((evt) => {
+    document.addEventListener(evt, unlockSound, { passive: true });
+  });
+
   // ---------- Event Wiring ----------
   btnOpenGreeting.addEventListener('click', (e) => {
     e.stopPropagation();
-    // Unlock firework sound on first explicit tap (iPhone/iPad Safari friendly)
-    if (fw && !fw.isSoundEnabled()) {
-      fw.setSoundEnabled(true);
-      btnSound.setAttribute('aria-pressed', 'true');
-    }
+    unlockSound();
     startPuzzleScene();
   });
 
   btnAutoSolve.addEventListener('click', (e) => {
     e.stopPropagation();
+    unlockSound();
     tileOrder = [0, 1, 2, 3, 4, 5, 6, 7, 8];
     selectedPos = -1;
     renderPuzzle();
@@ -289,17 +295,10 @@
 
   btnReplay.addEventListener('click', (e) => {
     e.stopPropagation();
+    unlockSound();
     clearTimeout(typingTimer);
     clearTimeout(solveHintTimer);
     runCountdown();
-  });
-
-  btnSound.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (!fw) return;
-    const next = !fw.isSoundEnabled();
-    fw.setSoundEnabled(next);
-    btnSound.setAttribute('aria-pressed', String(next));
   });
 
   // Tap empty sky to launch extra fireworks
