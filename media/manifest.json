@@ -1,0 +1,179 @@
+[
+  {
+    "id": "mem-06",
+    "type": "video",
+    "src": "./media/mem-06.mp4",
+    "poster": "./media/mem-06-poster.jpg",
+    "originalName": "IMG_2193.MOV",
+    "width": 720,
+    "height": 1280,
+    "duration": 3.5,
+    "date": "2026:11:28 12:45:52"
+  },
+  {
+    "id": "mem-07",
+    "type": "image",
+    "src": "./media/mem-07.jpg",
+    "originalName": "IMG_2563.DNG",
+    "width": 1440,
+    "height": 1920,
+    "date": "2026:12:12 14:02:03"
+  },
+  {
+    "id": "mem-08",
+    "type": "image",
+    "src": "./media/mem-08.jpg",
+    "originalName": "IMG_2951.DNG",
+    "width": 1440,
+    "height": 1920,
+    "date": "2026:12:26 11:43:04"
+  },
+  {
+    "id": "mem-09",
+    "type": "image",
+    "src": "./media/mem-09.jpg",
+    "originalName": "IMG_2965.DNG",
+    "width": 1440,
+    "height": 1920,
+    "date": "2026:12:27 09:42:56"
+  },
+  {
+    "id": "mem-03",
+    "type": "video",
+    "src": "./media/mem-03.mp4",
+    "poster": "./media/mem-03-poster.jpg",
+    "originalName": "1453a1c502b3484ebc215b3da04bd6f7.mov",
+    "width": 1280,
+    "height": 854,
+    "duration": 15.3,
+    "date": "2026:12:27 10:25:06"
+  },
+  {
+    "id": "mem-10",
+    "type": "image",
+    "src": "./media/mem-10.jpg",
+    "originalName": "IMG_2973.DNG",
+    "width": 1440,
+    "height": 1920,
+    "date": "2026:12:27 13:32:13"
+  },
+  {
+    "id": "mem-11",
+    "type": "image",
+    "src": "./media/mem-11.jpg",
+    "originalName": "IMG_2977.DNG",
+    "width": 1440,
+    "height": 1920,
+    "date": "2026:12:27 13:34:27"
+  },
+  {
+    "id": "mem-12",
+    "type": "image",
+    "src": "./media/mem-12.jpg",
+    "originalName": "IMG_2980.DNG",
+    "width": 1440,
+    "height": 1920,
+    "date": "2026:12:27 13:36:55"
+  },
+  {
+    "id": "mem-13",
+    "type": "image",
+    "src": "./media/mem-13.jpg",
+    "originalName": "IMG_2981.DNG",
+    "width": 1440,
+    "height": 1920,
+    "date": "2026:12:27 13:37:39"
+  },
+  {
+    "id": "mem-14",
+    "type": "image",
+    "src": "./media/mem-14.jpg",
+    "originalName": "IMG_2988.DNG",
+    "width": 1440,
+    "height": 1920,
+    "date": "2026:12:27 15:28:55"
+  },
+  {
+    "id": "mem-15",
+    "type": "image",
+    "src": "./media/mem-15.jpg",
+    "originalName": "IMG_2993.DNG",
+    "width": 1440,
+    "height": 1920,
+    "date": "2026:12:27 15:35:12"
+  },
+  {
+    "id": "mem-16",
+    "type": "image",
+    "src": "./media/mem-16.jpg",
+    "originalName": "IMG_2994.DNG",
+    "width": 1440,
+    "height": 1920,
+    "date": "2026:12:27 15:35:22"
+  },
+  {
+    "id": "mem-17",
+    "type": "image",
+    "src": "./media/mem-17.jpg",
+    "originalName": "IMG_2995.DNG",
+    "width": 1440,
+    "height": 1920,
+    "date": "2026:12:27 15:36:33"
+  },
+  {
+    "id": "mem-18",
+    "type": "image",
+    "src": "./media/mem-18.jpg",
+    "originalName": "IMG_3003.DNG",
+    "width": 1440,
+    "height": 1920,
+    "date": "2026:12:27 17:41:49"
+  },
+  {
+    "id": "mem-19",
+    "type": "image",
+    "src": "./media/mem-19.jpg",
+    "originalName": "IMG_3041.DNG",
+    "width": 1440,
+    "height": 1920,
+    "date": "2026:12:30 13:40:08"
+  },
+  {
+    "id": "mem-01",
+    "type": "image",
+    "src": "./media/mem-01.jpg",
+    "originalName": "1014022606210.jpeg",
+    "width": 1200,
+    "height": 1800,
+    "date": ""
+  },
+  {
+    "id": "mem-02",
+    "type": "video",
+    "src": "./media/mem-02.mp4",
+    "poster": "./media/mem-02-poster.jpg",
+    "originalName": "1014022606210.mp4",
+    "width": 960,
+    "height": 640,
+    "duration": 18.9,
+    "date": ""
+  },
+  {
+    "id": "mem-04",
+    "type": "image",
+    "src": "./media/mem-04.jpg",
+    "originalName": "A8B263D5-BBFA-4DFE-B822-C60C7B91A561.jpg",
+    "width": 1080,
+    "height": 1920,
+    "date": ""
+  },
+  {
+    "id": "mem-05",
+    "type": "image",
+    "src": "./media/mem-05.jpg",
+    "originalName": "D8A7A488-92DB-4159-9A5E-FD8AD5A2A6F1.jpg",
+    "width": 1080,
+    "height": 1920,
+    "date": ""
+  }
+]
